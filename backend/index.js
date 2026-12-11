@@ -1,5 +1,6 @@
 require('dotenv').config();
 require('./models/User');
+require('./models/Resume');
 const express = require('express');
 const mongoose = require('mongoose');
 
@@ -15,6 +16,7 @@ app.get("/api/health", (req, res) => {
 });  
 
 app.use(express.json());
+app.use('/api/resumes', require('./routes/resumes'));
 app.use('/api/auth', require('./routes/auth'));
 
 app.listen(process.env.PORT, () => console.log('Server running'));
