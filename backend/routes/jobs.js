@@ -18,4 +18,11 @@ router.post('/', auth, async (req, res) => {
   res.status(201).json(job);
 });
 
+router.get('/', auth, async (req, res) => {
+  const applications = await Application.find({ user: req.userId })
+    .populate('job', 'title company link createdAt')
+    .sort({ createdAt: -1 });
+  res.json(applications);
+});
+
 module.exports = router;
