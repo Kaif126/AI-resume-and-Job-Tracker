@@ -23,5 +23,12 @@ app.use(express.json());
 app.use('/api/resumes', require('./routes/resumes'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/jobs', require('./routes/jobs'));
+app.use((err, req, res, next) => {
+  console.log(err.message);
+  if (err.name === 'ValidationError' || err.name === 'CastError') {
+    return res.status(400).json({ message: err.message });
+  }
+  res.status(500).json({ message: 'Something went wrong' });
+});
 
 app.listen(process.env.PORT, () => console.log('Server running'));

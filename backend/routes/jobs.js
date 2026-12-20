@@ -25,4 +25,38 @@ router.get('/', auth, async (req, res) => {
   res.json(applications);
 });
 
+router.delete('/:id', auth, async (req, res) => {
+  const job = await Job.findOneAndDelete({ _id: req.params.id, user: req.userId });
+  if (!job) {
+    return res.status(404).json({ message: 'Job not found' });
+  }
+  await Application.deleteOne({ job: job._id });
+  res.json({ message: 'Job deleted' });
+});
+
+router.patch('/:id/application', auth, async (req, res) => {
+  const { status, appliedDate, followUpDate, notes } = req.body;
+
+  const application = await Application.findOneAndUpdate(
+    { job: req.params.id, user: req.userId },
+    { status, appliedDate, followUpDate, notes },
+    { new: true, runValidators: true }
+  );
+
+  if (!application) {
+    return res.status(404).json({ message: 'Application not found' });
+  }
+  res.json(application);
+});
+
+router.get('/:id', auth, async (req, res) => {
+  const job = await Job.findOne({ _id: req.params.id, user: req.userId });
+  if (!job) {
+    return res.status(404).json({ message: 'Job not found' });
+  }
+
+  const application = await Application.findOne({ job: job._id, user: req.userId });
+  res.json({ job, application });
+});
+
 module.exports = router;
