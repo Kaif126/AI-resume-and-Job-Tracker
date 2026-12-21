@@ -2,6 +2,9 @@ const express = require('express');
 const auth = require('../middleware/auth');
 const Job = require('../models/Job');
 const Application = require('../models/Application');
+const Resume = require('../models/Resume');
+const MatchResult = require('../models/MatchResult');
+const { runMatch } = require('../services/match');
 
 const router = express.Router();
 
@@ -57,6 +60,39 @@ router.get('/:id', auth, async (req, res) => {
 
   const application = await Application.findOne({ job: job._id, user: req.userId });
   res.json({ job, application });
+});
+
+router.post('/:id/match', auth, async (req, res) => {
+  const { resumeId, rerun } = req.body;
+  if (!resumeId) {
+    return res.status(400).json({ message: 'resumeId is required' });
+  }
+
+  const job = await Job.findOne({ _id: req.params.id, user: req.userId });
+  const resume = await Resume.findOne({ _id: resumeId, user: req.userId });
+  if (!job || !resume) {
+    return res.status(404).json({ message: 'Job or resume not found' });
+  }
+
+  const filter = { user: req.userId, resume: resume._id, job: job._id };
+  const existing = await MatchResult.findOne(filter);
+
+  if (existing && !rerun) {
+    const outdated = existing.updatedAt < job.updatedAt || existing.updatedAt < resume.updatedAt;
+    return res.json({ result: existing, cached: true, outdated });
+  }
+
+  let data;
+  try {
+    data = await runMatch(resume.text, job.description);
+  } catch (err) {
+    console.log(err.message);
+    return res.status(502).json({ message: 'The AI service is busy. Please try again in a minute.' });
+  }
+
+  data.score = Math.min(100, Math.max(0, data.score));
+  const result = await MatchResult.findOneAndUpdate(filter, data, { upsert: true, new: true });
+  res.json({ result, cached: false, outdated: false });
 });
 
 module.exports = router;

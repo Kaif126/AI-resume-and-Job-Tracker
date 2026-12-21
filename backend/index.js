@@ -3,6 +3,7 @@ require('./models/User');
 require('./models/Resume');
 require('./models/Job');
 require('./models/Application');
+require('./models/MatchResult');
 const express = require('express');
 const mongoose = require('mongoose');
 
