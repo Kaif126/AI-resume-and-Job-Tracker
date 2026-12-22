@@ -4,7 +4,7 @@ import AddJob from './AddJob';
 
 const STATUSES = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
 
-export default function Dashboard() {
+export default function Dashboard({ onOpen }){
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
 
@@ -57,6 +57,7 @@ export default function Dashboard() {
             ))}
           </select>
           <button onClick={() => remove(item.job._id)}>Delete</button>
+          <button onClick={() => onOpen(item.job._id)}>Open</button>
         </div>
       ))}
     </div>

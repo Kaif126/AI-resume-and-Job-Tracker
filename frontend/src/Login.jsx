@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from './api';
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, onSignup }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -23,6 +23,7 @@ export default function Login({ onLogin }) {
   return (
     <div>
       <h2>Login</h2>
+      <button onClick={onSignup}>Create account</button>
       <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <input placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
       <button onClick={handleSubmit}>Login</button>
