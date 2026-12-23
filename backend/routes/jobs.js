@@ -38,13 +38,16 @@ router.delete('/:id', auth, async (req, res) => {
 });
 
 router.patch('/:id/application', auth, async (req, res) => {
-  const { status, appliedDate, followUpDate, notes } = req.body;
+  const update = {};
+for (const key of ['status', 'appliedDate', 'followUpDate', 'notes']) {
+  if (req.body[key] !== undefined) update[key] = req.body[key];
+}
 
-  const application = await Application.findOneAndUpdate(
-    { job: req.params.id, user: req.userId },
-    { status, appliedDate, followUpDate, notes },
-    { new: true, runValidators: true }
-  );
+const application = await Application.findOneAndUpdate(
+  { job: req.params.id, user: req.userId },
+  update,
+  { new: true, runValidators: true }
+);
 
   if (!application) {
     return res.status(404).json({ message: 'Application not found' });
