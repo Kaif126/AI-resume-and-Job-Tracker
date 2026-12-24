@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import AddJob from './AddJob';
 import { useSlow } from './hooks';
+import PopPanel from './PopPanel';
 
 const STAGES = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
 
@@ -109,6 +110,7 @@ export default function Dashboard({ onOpen }) {
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState(null);
+  const [jobToDelete, setJobToDelete] = useState(null);
   const slow = useSlow(loading);
 
   async function load() {
@@ -141,15 +143,16 @@ export default function Dashboard({ onOpen }) {
     }
   }
 
-  async function remove(job) {
-    if (!window.confirm('Delete "' + job.title + '" and its application?')) return;
-    try {
-      await api('/jobs/' + job._id, { method: 'DELETE' });
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
+  async function confirmDelete() {
+  const id = jobToDelete._id;
+  setJobToDelete(null);
+  try {
+    await api('/jobs/' + id, { method: 'DELETE' });
+    await load();
+  } catch (err) {
+    setError(err.message);
   }
+}
 
   const counts = {};
   STAGES.forEach((s) => {
@@ -184,7 +187,21 @@ export default function Dashboard({ onOpen }) {
         </button>
       </div>
 
-      {adding && <AddJob onAdded={load} onClose={() => setAdding(false)} />}
+      {adding && (
+  <PopPanel title="Add job" onClose={() => setAdding(false)}>
+    <AddJob onAdded={() => { load(); setAdding(false); }} onClose={() => setAdding(false)} />
+  </PopPanel>
+)}
+
+{jobToDelete && (
+  <PopPanel title="Delete this job?" onClose={() => setJobToDelete(null)}>
+    <p>"{jobToDelete.title}" and its application will be deleted.</p>
+    <div className="form-actions">
+      <button type="button" className="btn btn-primary" onClick={confirmDelete}>Delete job</button>
+      <button type="button" className="btn btn-quiet" onClick={() => setJobToDelete(null)}>Cancel</button>
+    </div>
+  </PopPanel>
+)}
 
       {error && (
         <div className="alert alert-error" role="alert">
@@ -301,7 +318,7 @@ export default function Dashboard({ onOpen }) {
                       >
                         {openId === item._id ? 'Hide details' : 'Details'}
                       </button>
-                      <button type="button" className="btn btn-text btn-sm btn-danger-text" onClick={() => remove(item.job)}>Delete</button>
+                      <button type="button" className="btn btn-text btn-sm btn-danger-text" onClick={() =>setJobToDelete(item.job)}>Delete</button>
                     </div>
                   </div>
 

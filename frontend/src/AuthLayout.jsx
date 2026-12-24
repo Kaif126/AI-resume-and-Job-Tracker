@@ -13,7 +13,7 @@ export default function AuthLayout({ children }) {
           </p>
         </div>
         <ul className="auth-points">
-          <li>Match a resume to a job description.</li>
+          <li>Match a resume to a job description with AI.</li>
           <li>Keep every application and its stage in one list.</li>
           <li>See which follow-ups are due.</li>
         </ul>

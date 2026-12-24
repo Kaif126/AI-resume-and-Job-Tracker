@@ -1,0 +1,9 @@
+.jsb-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
+.jsb { text-align: left; padding: 24px 0 0 16px; }
+.jsb .jsb-item { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 12px; border: 1px solid rgba(128, 160, 220, 0.25); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+.jsb .jsb-item span { display: block; font-size: 13px; opacity: 0.7; }
+.jsb .jsb-item.jsb-active { border-color: #3b63f0; background: rgba(59, 99, 240, 0.18); }
+@media (max-width: 800px) {
+  .jsb-layout { grid-template-columns: 1fr; }
+  .jsb { display: none; }
+}

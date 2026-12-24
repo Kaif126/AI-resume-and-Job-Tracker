@@ -1,5 +1,5 @@
 // Change the name here and it updates everywhere.
-export const APP_NAME = 'AI resume match and job tracker';
+export const APP_NAME = 'JobFit';
 
 export default function Brand() {
   return (

@@ -4,7 +4,7 @@ import AuthLayout from './AuthLayout';
 import { useSlow } from './hooks';
 
 // Optional: put a demo account here so visitors can try the app in one click.
-const DEMO = { email: 'abc@gmail.com', password: 'abc12345' };
+const DEMO = { email: '', password: '' };
 
 export default function Login({ onLogin, onSignup }) {
   const [email, setEmail] = useState('');
