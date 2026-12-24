@@ -1086,3 +1086,49 @@ textarea.input {
     grid-template-columns: 1fr;
   }
 }
+
+.job-page {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+  text-align: left;
+  padding: 16px;
+}
+
+.job-side {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.side-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 1px solid #8884;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.side-item span {
+  display: block;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.side-item.active {
+  border: 2px solid #FF5A1F;
+}
+
+@media (max-width: 700px) {
+  .job-page {
+    grid-template-columns: 1fr;
+  }
+
+  .job-side {
+    display: none;
+  }
+}
