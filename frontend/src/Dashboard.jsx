@@ -9,6 +9,7 @@ export default function Dashboard({ onOpen }) {
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
   const [jobToDelete, setJobToDelete] = useState(null);
+  const [adding, setAdding] = useState(false);
 
   async function load() {
     try {
@@ -46,11 +47,16 @@ export default function Dashboard({ onOpen }) {
   }
 
   return (
-    <div className="dash">
-      <aside className="side">
-        <h3>My jobs ({items.length})</h3>
-        {error && <p>{error}</p>}
-        {items.length === 0 && <p>No jobs yet.</p>}
+    <div className="home">
+      <div className="home-head">
+        <h2>My applications</h2>
+        <button onClick={() => setAdding(true)}>+ Add job</button>
+      </div>
+      <p>{STATUSES.map((s) => `${s} ${items.filter((i) => i.status === s).length}`).join('  ·  ')}</p>
+      {error && <p>{error}</p>}
+      {items.length === 0 && <p>No jobs yet.</p>}
+
+      <div className="grid">
         {items.map((item) => (
           <div key={item._id} className="job-card">
             <strong>{item.job.title}</strong>
@@ -64,11 +70,11 @@ export default function Dashboard({ onOpen }) {
             <button onClick={() => setJobToDelete(item)}>Delete</button>
           </div>
         ))}
-      </aside>
-
-      <div className="add-box">
-        <AddJob onAdded={load} />
       </div>
+
+      <Modal open={adding} onClose={() => setAdding(false)} title="Add a job">
+        <AddJob onAdded={() => { setAdding(false); load(); }} />
+      </Modal>
 
       <Modal open={jobToDelete !== null} onClose={() => setJobToDelete(null)} title="Delete this job?">
         <p>{jobToDelete?.job.title} at {jobToDelete?.job.company}</p>

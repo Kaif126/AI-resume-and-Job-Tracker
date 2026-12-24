@@ -1132,3 +1132,33 @@ textarea.input {
     display: none;
   }
 }
+
+.home {
+  text-align: left;
+  padding: 16px;
+}
+
+.home-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.modal input,
+.modal textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 8px;
+}
+
+.modal textarea {
+  height: 140px;
+}
