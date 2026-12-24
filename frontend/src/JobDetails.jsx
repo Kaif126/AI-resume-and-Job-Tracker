@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
+import PopPanel from './PopPanel';
 
 const AREAS = [
   ['skills', 'Skills'],
@@ -44,6 +45,7 @@ export default function JobDetails({ jobId, onBack }) {
   const [match, setMatch] = useState(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState('');
+  const [showResult, setShowResult] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -70,8 +72,9 @@ export default function JobDetails({ jobId, onBack }) {
         body: JSON.stringify({ resumeId, rerun }),
       });
       setMatch(data);
+      setShowResult(true);
     } catch (err) {
-      setError(match ? err.message + ' Showing your last saved result below.' : err.message);
+      setError(err.message);
     } finally {
       setRunning(false);
     }
@@ -148,8 +151,10 @@ export default function JobDetails({ jobId, onBack }) {
           {running && <p className="muted small hint-line">This can take 10 to 20 seconds.</p>}
           {error && <div className="alert alert-error" role="alert">{error}</div>}
 
-          {r && (
-            <div className="result" aria-live="polite">
+          {r && showResult && (
+  <PopPanel wide title="Match result" onClose={() => setShowResult(false)}>
+  <div className="result" aria-live="polite">
+    {error && <div className="alert alert-error" role="alert">{error}</div>}
               <div className="verdict">
                 <div className="score" style={{ color: scoreColor(r.score) }}>
                   {r.score}<small>/100</small>
@@ -218,6 +223,7 @@ export default function JobDetails({ jobId, onBack }) {
                 {running ? 'Analyzing' : 'Run again'}
               </button>
             </div>
+            </PopPanel>
           )}
         </section>
       </div>
