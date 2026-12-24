@@ -7,3 +7,12 @@
   .jsb-layout { grid-template-columns: 1fr; }
   .jsb { display: none; }
 }
+
+.jsb .jsb-item {
+  border-color: var(--line);
+}
+
+.jsb .jsb-item.jsb-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}

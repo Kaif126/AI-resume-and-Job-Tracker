@@ -25,3 +25,17 @@
     justify-content: space-between;
     align-items: center;
 }
+
+.pop {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+.pop-head button {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+}

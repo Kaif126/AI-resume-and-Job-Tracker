@@ -2,61 +2,35 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
   --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
 
-  --paper: #f1f3f6;
-  --surface: #ffffff;
-  --surface-2: #f6f8fb;
-  --ink: #1a2433;
-  --muted: #5b6778;
-  --line: #dde2ea;
-  --line-strong: #c3cbd8;
-  --accent: #1f4bd6;
-  --btn: #1f4bd6;
-  --btn-hover: #1a3fb8;
-  --brand-panel: #0f1c3f;
+  --paper: #0e0f11;
+  --surface: #1a1b1e;
+  --surface-2: #232429;
+  --ink: #f5f0e8;
+  --muted: #9a9ca3;
+  --line: #2e3036;
+  --line-strong: #454850;
+  --accent: #ff5a1f;
+  --btn: #ff5a1f;
+  --btn-hover: #ff7440;
+  --brand-panel: #17181b;
 
-  --good: #1b8a4b;
-  --warn: #a8690a;
-  --bad: #b4443b;
+  --good: #4cc47f;
+  --warn: #ead94c;
+  --bad: #f26d7d;
 
-  --st-saved: #64748b;
-  --st-applied: #0e86a8;
-  --st-interview: #a8690a;
-  --st-offer: #1b8a4b;
-  --st-rejected: #b4443b;
+  --st-saved: #94a3b8;
+  --st-applied: #38b6d6;
+  --st-interview: #a78bfa;
+  --st-offer: #4cc47f;
+  --st-rejected: #f26d7d;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #111a2b;
-    --surface: #17233a;
-    --surface-2: #1c2a45;
-    --ink: #e7ecf5;
-    --muted: #9aa8bf;
-    --line: #283a5a;
-    --line-strong: #3a4f78;
-    --accent: #8aa5ff;
-    --btn: #3b62ef;
-    --btn-hover: #5073f2;
-    --brand-panel: #0b1430;
-
-    --good: #4cc47f;
-    --warn: #e0a03a;
-    --bad: #e2756b;
-
-    --st-saved: #94a3b8;
-    --st-applied: #38b6d6;
-    --st-interview: #e0a03a;
-    --st-offer: #4cc47f;
-    --st-rejected: #e2756b;
-  }
+  --radius-sm: 8px;
+  --radius: 16px;
 }
 
 /* ---------- Base ---------- */
@@ -199,7 +173,7 @@ textarea {
 
 .btn-primary {
   background: var(--btn);
-  color: #fff;
+  color: #0e0f11;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -1022,4 +996,103 @@ textarea.input {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- Soft orange touches ---------- */
+:root {
+  --tint-1: color-mix(in srgb, #d9d2c3 5%, transparent);
+  --tint-2: color-mix(in srgb, #d9d2c3 10%, transparent);
+  --tint-3: color-mix(in srgb, #d9d2c3 20%, transparent);
+}
+
+/* glow at the top of every page */
+body {
+  background: radial-gradient(900px 420px at 50% -80px, var(--tint-2), transparent 70%), var(--paper);
+}
+
+/* top bar */
+.topbar {
+  border-bottom-color: var(--tint-3);
+}
+
+/* page heading band */
+.page-head {
+  padding: 20px 24px;
+  border: 1px solid var(--tint-3);
+  border-radius: var(--radius);
+  background: linear-gradient(100deg, var(--tint-2), transparent 70%);
+}
+
+/* cards and lists */
+.panel,
+.list {
+  border-color: var(--tint-2);
+}
+
+.list-head {
+  background: var(--tint-2);
+  border-bottom-color: var(--tint-3);
+}
+
+.row:hover,
+.resume-row:hover {
+  background: var(--tint-1);
+}
+
+/* buttons and inputs */
+.btn-quiet:hover:not(:disabled),
+.btn-text:hover:not(:disabled) {
+  background: var(--tint-2);
+}
+
+.input {
+  border-color: var(--tint-3);
+}
+
+/* stage counts */
+.legend-btn:hover,
+.legend-btn.active {
+  background: var(--tint-1);
+}
+
+/* matte: flat colors, no glow */
+body {
+  background: var(--paper);
+}
+
+.page-head {
+  background: var(--tint-1);
+}
+
+/* ---------- Matte off-white cards ---------- */
+.panel,
+.list,
+.pop {
+  color-scheme:var(--muted);
+  --surface: #efe9dd;
+  --surface-2: #e4ddce;
+  --ink: #1a1b1e;
+  --muted: #55575e;
+  --line: #d5cdbc;
+  --line-strong: #b5ac99;
+  --accent: #b23c0a;
+  --good: #17663a;
+  --warn: #7a5a00;
+  --bad: #a52f3d;
+  --st-saved: #475569;
+  --st-applied: #0b6680;
+  --st-interview: #6d28d9;
+  --st-offer: #17663a;
+  --st-rejected: #a52f3d;
+  --tint-1: rgba(0, 0, 0, 0.04);
+  --tint-2: rgba(0, 0, 0, 0.08);
+  --tint-3: rgba(0, 0, 0, 0.22);
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.list-head {
+  background: var(--surface-2);
+  border-bottom-color: var(--line);
 }
