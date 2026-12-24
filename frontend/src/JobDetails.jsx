@@ -9,9 +9,32 @@ const AREAS = [
 ];
 
 function scoreColor(n) {
-  if (n >= 75) return '#2e9e5b';
-  if (n >= 50) return '#d9a100';
-  return '#d64545';
+  if (n >= 75) return 'var(--good)';
+  if (n >= 50) return 'var(--warn)';
+  return 'var(--bad)';
+}
+
+function verdict(n) {
+  if (n >= 80) return 'Strong fit';
+  if (n >= 60) return 'Good fit';
+  if (n >= 40) return 'Partial fit';
+  return 'Weak fit';
+}
+
+// The bar grows from empty to its value, so a new result is easy to notice.
+function Gauge({ value, color }) {
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setWidth(Math.max(0, Math.min(100, value))), 30);
+    return () => clearTimeout(timer);
+  }, [value]);
+
+  return (
+    <div className="gauge" aria-hidden="true">
+      <div className="gauge-fill" style={{ width: width + '%', background: color }} />
+    </div>
+  );
 }
 
 export default function JobDetails({ jobId, onBack }) {
@@ -44,7 +67,7 @@ export default function JobDetails({ jobId, onBack }) {
     try {
       const data = await api('/jobs/' + jobId + '/match', {
         method: 'POST',
-        body: JSON.stringify({ resumeId: resumeId, rerun }),
+        body: JSON.stringify({ resumeId, rerun }),
       });
       setMatch(data);
     } catch (err) {
@@ -54,84 +77,150 @@ export default function JobDetails({ jobId, onBack }) {
     }
   }
 
-  if (!job) return <div><button onClick={onBack}>Back</button>{error && <p>{error}</p>}</div>;
+  const backButton = (
+    <button type="button" className="btn btn-text btn-sm back" onClick={onBack}>
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Back to jobs
+    </button>
+  );
+
+  if (!job) {
+    return (
+      <div>
+        {backButton}
+        {error ? <div className="alert alert-error" role="alert">{error}</div> : <p className="muted">Loading the job.</p>}
+      </div>
+    );
+  }
 
   const r = match && match.result;
+  const href = job.link ? (/^https?:\/\//i.test(job.link) ? job.link : 'https://' + job.link) : '';
 
   return (
     <div>
-      <button onClick={onBack}>Back</button>
-      <h2>{job.title} at {job.company}</h2>
-      {job.link && <p><a href={job.link} target="_blank" rel="noreferrer">Open job post</a></p>}
-      <p>{job.description}</p>
+      {backButton}
 
-      <h3>Match with a resume</h3>
-      {resumes.length === 0 && <p>Upload a resume first, on the Resumes page.</p>}
-      {resumes.length > 0 && (
+      <div className="page-head">
         <div>
-          <select value={resumeId} onChange={(e) => { setResumeId(e.target.value); setMatch(null); }}>
-            {resumes.map((x) => (
-              <option key={x._id} value={x._id}>{x.title}</option>
-            ))}
-          </select>
-          <button onClick={() => runMatch(false)} disabled={running}>
-            {running ? 'Analyzing... this can take a few seconds' : 'Run match'}
-          </button>
+          <h1>{job.title}</h1>
+          <p>{job.company}</p>
         </div>
-      )}
-      {error && <p>{error}</p>}
+        {href && (
+          <a className="btn btn-quiet btn-sm" href={href} target="_blank" rel="noreferrer">Open job post</a>
+        )}
+      </div>
 
-      {r && (
-        <div className="result">
-          <div className="score-box" style={{ borderColor: scoreColor(r.score) }}>
-            <div className="score-number" style={{ color: scoreColor(r.score) }}>{r.score}</div>
-            <div>Overall match</div>
-          </div>
-          <small>Result from {new Date(r.updatedAt).toLocaleString()}{match.cached ? ' (saved)' : ''}</small>
-          {match.outdated && <p className="warn">Your resume or this job changed after this result was made. Click "Run again" for a fresh one.</p>}
-          <p>{r.summary}</p>
+      <div className="detail-grid">
+        <section className="panel">
+          <h2>Job description</h2>
+          <div className="job-text">{job.description}</div>
+        </section>
 
-          {r.breakdown && AREAS.some(([key]) => r.breakdown[key]) && (
-            <div className="section">
-              <h4>Breakdown</h4>
-              {AREAS.map(([key, label]) => r.breakdown[key] && (
-                <div key={key} className="area">
-                  <div className="area-head">
-                    <span>{label}</span>
-                    <span>{r.breakdown[key].score} / 100</span>
-                  </div>
-                  <div className="bar">
-                    <div className="bar-fill" style={{ width: r.breakdown[key].score + '%', background: scoreColor(r.breakdown[key].score) }} />
-                  </div>
-                  <small>{r.breakdown[key].note}</small>
-                </div>
-              ))}
+        <section className="panel">
+          <h2>Match with a resume</h2>
+
+          {resumes.length === 0 ? (
+            <p className="muted">Upload a resume on the Resumes page, then come back to run a match.</p>
+          ) : (
+            <div className="match-controls">
+              <select
+                className="input"
+                aria-label="Resume to match"
+                value={resumeId}
+                onChange={(e) => {
+                  setResumeId(e.target.value);
+                  setMatch(null);
+                }}
+              >
+                {resumes.map((x) => (
+                  <option key={x._id} value={x._id}>{x.title}</option>
+                ))}
+              </select>
+              <button type="button" className="btn btn-primary" onClick={() => runMatch(false)} disabled={running}>
+                {running && <span className="spinner" aria-hidden="true" />}
+                {running ? 'Analyzing' : 'Run match'}
+              </button>
             </div>
           )}
 
-          <div className="columns">
-            <div className="section">
-              <h4>What matches ({r.matchedSkills.length})</h4>
-              {r.matchedSkills.length === 0 && <p>None</p>}
-              {r.matchedSkills.map((s) => <span key={s} className="chip chip-good">{s}</span>)}
-            </div>
-            <div className="section">
-              <h4>What is missing ({r.missingSkills.length})</h4>
-              {r.missingSkills.length === 0 && <p>None</p>}
-              {r.missingSkills.map((s) => <span key={s} className="chip chip-bad">{s}</span>)}
-            </div>
-          </div>
+          {running && <p className="muted small hint-line">This can take 10 to 20 seconds.</p>}
+          {error && <div className="alert alert-error" role="alert">{error}</div>}
 
-          <div className="section">
-            <h4>How to improve</h4>
-            <ol>
-              {r.suggestions.map((s, i) => <li key={i}>{s}</li>)}
-            </ol>
-          </div>
+          {r && (
+            <div className="result" aria-live="polite">
+              <div className="verdict">
+                <div className="score" style={{ color: scoreColor(r.score) }}>
+                  {r.score}<small>/100</small>
+                </div>
+                <div>
+                  <h3>{verdict(r.score)}</h3>
+                  <p className="muted small">
+                    {match.cached ? 'Saved result' : 'New result'} from {new Date(r.updatedAt).toLocaleString()}
+                  </p>
+                </div>
+              </div>
 
-          <button onClick={() => runMatch(true)} disabled={running}>{running ? 'Analyzing...' : 'Run again'}</button>
-        </div>
-      )}
+              <Gauge value={r.score} color={scoreColor(r.score)} />
+
+              {match.outdated && (
+                <div className="alert alert-warn">
+                  Your resume or this job changed after this result was made. Run again for a fresh one.
+                </div>
+              )}
+
+              <p className="summary">{r.summary}</p>
+
+              {r.breakdown && AREAS.some(([key]) => r.breakdown[key]) && (
+                <div className="block">
+                  <h4>Breakdown</h4>
+                  {AREAS.map(([key, label]) =>
+                    r.breakdown[key] ? (
+                      <div key={key} className="area">
+                        <span className="area-label">{label}</span>
+                        <Gauge value={r.breakdown[key].score} color={scoreColor(r.breakdown[key].score)} />
+                        <span className="area-score">{r.breakdown[key].score}</span>
+                        <span className="area-note">{r.breakdown[key].note}</span>
+                      </div>
+                    ) : null
+                  )}
+                </div>
+              )}
+
+              <div className="skill-groups block">
+                <div>
+                  <h4>Matched ({r.matchedSkills.length})</h4>
+                  {r.matchedSkills.length === 0 && <p className="muted small">None found.</p>}
+                  {r.matchedSkills.map((s) => (
+                    <span key={s} className="chip chip-good">{s}</span>
+                  ))}
+                </div>
+                <div>
+                  <h4>Missing ({r.missingSkills.length})</h4>
+                  {r.missingSkills.length === 0 && <p className="muted small">None missing.</p>}
+                  {r.missingSkills.map((s) => (
+                    <span key={s} className="chip chip-bad">{s}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="block">
+                <h4>What to improve</h4>
+                <ol className="tips">
+                  {r.suggestions.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ol>
+              </div>
+
+              <button type="button" className="btn btn-quiet btn-sm" onClick={() => runMatch(true)} disabled={running}>
+                {running ? 'Analyzing' : 'Run again'}
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

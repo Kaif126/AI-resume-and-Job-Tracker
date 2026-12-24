@@ -1,5 +1,5 @@
 import { useState } from 'react';
-
+import Brand from './Brand';
 import Login from './Login';
 import Signup from './Signup';
 import Dashboard from './Dashboard';
@@ -15,6 +15,13 @@ export default function App() {
   function logout() {
     localStorage.removeItem('token');
     setLoggedIn(false);
+    setView('jobs');
+    setOpenJobId(null);
+  }
+
+  function go(next) {
+    setView(next);
+    setOpenJobId(null);
   }
 
   if (!loggedIn) {
@@ -27,18 +34,41 @@ export default function App() {
 
   return (
     <div>
-      <nav>
-        <button onClick={() => { setView('jobs'); setOpenJobId(null); }}>Jobs</button>
-        <button onClick={() => setView('resumes')}>Resumes</button>
-        <button onClick={logout}>Logout</button>
-      </nav>
-      {view === 'resumes' ? (
-  <Resumes />
-) : openJobId ? (
-  <JobDetails jobId={openJobId} onBack={() => setOpenJobId(null)} />
-) : (
-  <Dashboard onOpen={setOpenJobId} />
-)}
+      <header className="topbar">
+        <div className="topbar-inner">
+          <Brand />
+          <nav className="nav" aria-label="Main">
+            <button
+              type="button"
+              className={view === 'jobs' ? 'nav-link active' : 'nav-link'}
+              aria-current={view === 'jobs' ? 'page' : undefined}
+              onClick={() => go('jobs')}
+            >
+              Jobs
+            </button>
+            <button
+              type="button"
+              className={view === 'resumes' ? 'nav-link active' : 'nav-link'}
+              aria-current={view === 'resumes' ? 'page' : undefined}
+              onClick={() => go('resumes')}
+            >
+              Resumes
+            </button>
+          </nav>
+          <div className="topbar-spacer" />
+          <button type="button" className="btn btn-text btn-sm" onClick={logout}>Log out</button>
+        </div>
+      </header>
+
+      <main className="page">
+        {view === 'resumes' ? (
+          <Resumes />
+        ) : openJobId ? (
+          <JobDetails jobId={openJobId} onBack={() => setOpenJobId(null)} />
+        ) : (
+          <Dashboard onOpen={setOpenJobId} />
+        )}
+      </main>
     </div>
   );
 }
