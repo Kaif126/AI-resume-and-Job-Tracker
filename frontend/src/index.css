@@ -1038,3 +1038,51 @@ textarea.input {
 .modal-body {
   padding: 24px;
 }
+
+.dash {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 16px;
+  text-align: left;
+  padding: 16px;
+}
+
+.side {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.job-card {
+  border: 1px solid #8884;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.job-card select,
+.job-card button {
+  margin: 6px 6px 0 0;
+}
+
+.add-box {
+  max-width: 480px;
+}
+
+.add-box input,
+.add-box textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 8px;
+}
+
+.add-box textarea {
+  height: 90px;
+}
+
+@media (max-width: 700px) {
+  .dash {
+    grid-template-columns: 1fr;
+  }
+}

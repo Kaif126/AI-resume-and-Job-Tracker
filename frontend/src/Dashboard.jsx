@@ -46,24 +46,29 @@ export default function Dashboard({ onOpen }) {
   }
 
   return (
-    <div>
-      <AddJob onAdded={load} />
-      <h2>My applications</h2>
-      {error && <p>{error}</p>}
-      {items.length === 0 && <p>No jobs yet. Add your first one above.</p>}
+    <div className="dash">
+      <aside className="side">
+        <h3>My jobs ({items.length})</h3>
+        {error && <p>{error}</p>}
+        {items.length === 0 && <p>No jobs yet.</p>}
+        {items.map((item) => (
+          <div key={item._id} className="job-card">
+            <strong>{item.job.title}</strong>
+            <div>{item.job.company}</div>
+            <select value={item.status} onChange={(e) => changeStatus(item.job._id, e.target.value)}>
+              {STATUSES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <button onClick={() => onOpen(item.job._id)}>Open</button>
+            <button onClick={() => setJobToDelete(item)}>Delete</button>
+          </div>
+        ))}
+      </aside>
 
-      {items.map((item) => (
-        <div key={item._id}>
-          <strong>{item.job.title}</strong> at {item.job.company}
-          <select value={item.status} onChange={(e) => changeStatus(item.job._id, e.target.value)}>
-            {STATUSES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <button onClick={() => onOpen(item.job._id)}>Open</button>
-          <button onClick={() => setJobToDelete(item)}>Delete</button>
-        </div>
-      ))}
+      <div className="add-box">
+        <AddJob onAdded={load} />
+      </div>
 
       <Modal open={jobToDelete !== null} onClose={() => setJobToDelete(null)} title="Delete this job?">
         <p>{jobToDelete?.job.title} at {jobToDelete?.job.company}</p>
