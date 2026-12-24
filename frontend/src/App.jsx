@@ -5,7 +5,6 @@ import Signup from './Signup';
 import Dashboard from './Dashboard';
 import Resumes from './Resumes';
 import JobDetails from './JobDetails';
-import JobSidebar from './JobSidebar';
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem('token'));
@@ -65,12 +64,7 @@ export default function App() {
         {view === 'resumes' ? (
           <Resumes />
         ) : openJobId ? (
-          <div className="job-page">
-  <JobSidebar currentId={openJobId} onSelect={setOpenJobId} />
-  <div>
-    <JobDetails key={openJobId} jobId={openJobId} onBack={() => setOpenJobId(null)} />
-  </div>
-</div>
+          <JobDetails jobId={openJobId} onBack={() => setOpenJobId(null)} />
         ) : (
           <Dashboard onOpen={setOpenJobId} />
         )}
