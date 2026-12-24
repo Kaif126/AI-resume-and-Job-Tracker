@@ -1023,3 +1023,18 @@ textarea.input {
     transition-duration: 0.01ms !important;
   }
 }
+
+.modal {
+  border: none;
+  border-radius: 20px;
+  padding: 0;
+  width: min(560px, 92vw);
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.modal-body {
+  padding: 24px;
+}
