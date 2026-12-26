@@ -4,7 +4,7 @@ const Job = require('../models/Job');
 const Application = require('../models/Application');
 const Resume = require('../models/Resume');
 const MatchResult = require('../models/MatchResult');
-const { runMatch } = require('../services/match');
+const { runMatch, checkInputs } = require('../services/match');
 
 const router = express.Router();
 
@@ -85,14 +85,24 @@ router.post('/:id/match', auth, async (req, res) => {
     return res.json({ result: existing, cached: true, outdated });
   }
 
+   try {
+    checkInputs(resume.text, job.description);
+  } catch (err) {
+    await MatchResult.deleteOne({ user: req.userId, resume: resume._id, job: job._id });
+    return res.status(422).json({ message: err.userMessage || 'This resume and job cannot be matched.' });
+  }
+
   let data;
   try {
     data = await runMatch(resume.text, job.description);
   } catch (err) {
+    if (err.userMessage) {
+      return res.status(422).json({ message: err.userMessage });
+    }
     console.log(err.message);
     return res.status(502).json({ message: 'The AI service is busy. Please try again in a minute.' });
   }
-
+  
   data.score = Math.min(100, Math.max(0, data.score));
   const result = await MatchResult.findOneAndUpdate(filter, data, { upsert: true, new: true });
   res.json({ result, cached: false, outdated: false });

@@ -3,6 +3,7 @@ const multer = require('multer');
 const pdf = require('pdf-parse');
 const auth = require('../middleware/auth');
 const Resume = require('../models/Resume');
+const { checkResume } = require('../services/match');
 
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
@@ -15,8 +16,10 @@ router.post('/', auth, upload.single('resume'), async (req, res) => {
   const data = await pdf(req.file.buffer);
   const text = data.text.trim();
 
-  if (text.length < 100) {
-    return res.status(400).json({ message: 'Could not read text from this PDF. Try another file.' });
+    try {
+    checkResume(text);
+  } catch (err) {
+    return res.status(400).json({ message: err.userMessage });
   }
 
   const resume = await Resume.create({
