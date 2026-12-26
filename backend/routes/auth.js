@@ -3,6 +3,7 @@ const auth = require('../middleware/auth');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const { loginLimit } = require('../middleware/limits');
 
 const router = express.Router();
 
@@ -21,7 +22,7 @@ router.post('/signup', async (req, res) => {
   res.status(201).json({ message: 'Signup success' });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimit, async (req, res) => {
   const { email, password } = req.body;
 
   const user = await User.findOne({ email: email });

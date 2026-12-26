@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
+app.set('trust proxy', 1);
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('Database connected'))
@@ -32,6 +33,10 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ message: err.message });
   }
   res.status(500).json({ message: 'Something went wrong' });
+
+  if (err.code === 'LIMIT_FILE_SIZE') {
+  return res.status(413).json({ message: 'File is too large. Maximum size is 2 MB.' });
+}
 });
 
 app.listen(process.env.PORT, () => console.log('Server running'));

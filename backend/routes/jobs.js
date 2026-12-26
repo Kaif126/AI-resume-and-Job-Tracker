@@ -5,6 +5,7 @@ const Application = require('../models/Application');
 const Resume = require('../models/Resume');
 const MatchResult = require('../models/MatchResult');
 const { runMatch, checkInputs } = require('../services/match');
+const { matchLimit } = require('../middleware/limits');
 
 const router = express.Router();
 
@@ -65,7 +66,7 @@ router.get('/:id', auth, async (req, res) => {
   res.json({ job, application });
 });
 
-router.post('/:id/match', auth, async (req, res) => {
+router.post('/:id/match', auth, matchLimit, async (req, res) => {
   const { resumeId, rerun } = req.body;
   if (!resumeId) {
     return res.status(400).json({ message: 'resumeId is required' });
@@ -102,7 +103,7 @@ router.post('/:id/match', auth, async (req, res) => {
     console.log(err.message);
     return res.status(502).json({ message: 'The AI service is busy. Please try again in a minute.' });
   }
-  
+
   data.score = Math.min(100, Math.max(0, data.score));
   const result = await MatchResult.findOneAndUpdate(filter, data, { upsert: true, new: true });
   res.json({ result, cached: false, outdated: false });

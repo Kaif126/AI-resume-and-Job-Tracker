@@ -6,7 +6,10 @@ const Resume = require('../models/Resume');
 const { checkResume } = require('../services/match');
 
 const router = express.Router();
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024, files: 1 },
+});
 
 router.post('/', auth, upload.single('resume'), async (req, res) => {
   if (!req.file) {
