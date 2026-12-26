@@ -1,5 +1,5 @@
 // Change the name here and it updates everywhere.
-export const APP_NAME = 'JobFit';
+export const APP_NAME = 'Arche';
 
 export default function Brand() {
   return (

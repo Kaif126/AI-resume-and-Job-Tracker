@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Job Tracker Saver",
+  "version": "1.0",
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://ai-resume-and-job-tracker.onrender.com/*"]
+}
